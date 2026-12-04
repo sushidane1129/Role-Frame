@@ -221,13 +221,13 @@ function drawdetectgrid(){
     griddistance.push([]);
   }
   griddistance[queue[0].rows+1][queue[0].cols+1]=0;
-  for(let n=0;n<rows;n++){
+  for(let n=0;n<rows+2;n++){
     griddistance[n][0]=ban;
-    griddistance[n][cols]=ban;
+    griddistance[n][cols+1]=ban;
   }
-  for(let m=0;m<cols;m++){
+  for(let m=0;m<cols+2;m++){
     griddistance[0][m]=ban;
-    griddistance[rows][m]=ban;
+    griddistance[rows+1][m]=ban;
   }
   for(let n=0;n<queue.length;n++){
     for(let m=0;m<4;m++){
@@ -235,13 +235,15 @@ function drawdetectgrid(){
       if(m==1) target={cols:queue[n].cols+1,rows:queue[n].rows};
       if(m==2) target={cols:queue[n].cols,rows:queue[n].rows+1};
       if(m==3) target={cols:queue[n].cols,rows:queue[n].rows-1};
-      if(target.rows<=0&&target.cols<=0&&target.rows>rows&&target.cols>cols&&target.grid[target.rows][target.cols]==0){
-        if(griddistance[target.rows+1][target.cols+1]==undefined){
-          griddistance[target.rows+1][target.cols+1]=griddistance[queue[n].rows+1][queue[n].cols+1]+1;
-          queue.push(target)
+      if(target.rows>0&&target.cols>0&&target.rows<rows&&target.cols<cols){
+        if(grid[target.rows][target.cols]==0){
+          if(griddistance[target.rows+1][target.cols+1]==undefined){
+            griddistance[target.rows+1][target.cols+1]=griddistance[queue[n].rows+1][queue[n].cols+1]+1;
+            queue.push(target)
+          }
         }
+        else griddistance[target.rows+1][target.cols+1]=ban;
       }
-      else griddistance[target.rows+1][target.cols+1]=ban;
     }
   }
 }
