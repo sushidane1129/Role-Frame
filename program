@@ -1,5 +1,7 @@
 const width=600;
 const height=600;
+const worldx=2400;
+const worldy=2400;
 const terrain=[
   [{x:2400,y:height-2400},{x:0,y:height-2400},{x:0,y:height-2370},{x:2400,y:height-2370}],
   [{x:30,y:height-2400},{x:0,y:height-2400},{x:0,y:height},{x:30,y:height}],
@@ -14,8 +16,8 @@ const terrain=[
 ];
 let cameramove={x:0,y:0};
 const gridSize = 30;
-const cols=width/gridSize;
-const rows=height/gridSize;
+const cols=worldx/gridSize;
+const rows=worldy/gridSize;
 let grid=[];
 let griddistance=[];
 let player=[
@@ -46,6 +48,7 @@ function setup(){
 
 function draw(){
   background(220);
+  console.log(player[0].y);
   cameramove.x=player[0].x-width/2;
   cameramove.y=player[0].y-height/2;
   getPlayerDirection();
@@ -213,7 +216,7 @@ function drawdraw(){
 }
 
 function drawdetectgrid(){
-  let target={cols:floor(player[0].x/gridSize),rows:floor(player[0].y/gridSize)};
+  let target={cols:floor(Math.abs(player[0].x/gridSize)),rows:floor(Math.abs(player[0].y/gridSize))};
   let queue=[{cols:target.cols,rows:target.rows}];
   let ban=10000;
   griddistance=[];
@@ -259,12 +262,13 @@ function drawplayermove(){
 function drawenemymove(){
   for(let e=0;e<enemy.length;e++){
     let enemygrid={cols:floor(enemy[e].x/gridSize),rows:floor(enemy[e].y/gridSize)}
-    let distance=[griddistance[enemygrid.rows+1][enemygrid.cols],
-              griddistance[enemygrid.rows-1][enemygrid.cols],
-              griddistance[enemygrid.rows][enemygrid.cols+1],
-              griddistance[enemygrid.rows][enemygrid.cols-1],
-              griddistance[enemygrid.rows][enemygrid.cols]
-              ]
+    let distance=[
+      griddistance[enemygrid.rows+2][enemygrid.cols+1],
+　　　griddistance[enemygrid.rows][enemygrid.cols+1],
+      griddistance[enemygrid.rows+1][enemygrid.cols+2],
+    　griddistance[enemygrid.rows+1][enemygrid.cols],
+      griddistance[enemygrid.rows+1][enemygrid.cols+1]
+    　]
     let forward=distance.indexOf(Math.min(...distance));
     if(forward==0){
       for(let i=0;i<enemy[e].speed/gridSize;i++){
@@ -272,17 +276,17 @@ function drawenemymove(){
       }
     }
     if(forward==1){
-      for(i in range(enemy[e].speed/gridSize)){
+      for(let i=0;i<enemy[e].speed/gridSize;i++){
         enemy[e].x+=enemy[e].speed;
       }
     }
     if(forward==2){
-      for(i in range(enemy[e].speed/gridSize)){
+      for(let i=0;i<enemy[e].speed/gridSize;i++){
         enemy[e].x-=enemy[e].speed;
       }
     }
     if(forward==3){
-      for(i in range(enemy[e].speed/gridSize)){
+      for(let i=0;i<enemy[e].speed/gridSize;i++){
         enemy[e].y+=enemy[e].speed;
       }
     }
