@@ -17,6 +17,7 @@ const gridSize = 30;
 const cols=width/gridSize;
 const rows=height/gridSize;
 let grid=[];
+let griddistance=[];
 let player=[
   {x:300,y:300,speed:5,radius:15,Maxhp:10,hp:10,directionx:0,directiony:-1,invincible:30}
 ];
@@ -214,25 +215,33 @@ function drawdraw(){
 function drawdetectgrid(){
   let target={cols:floor(player[0].x/gridSize),rows:floor(player[0].y/gridSize)};
   let queue=[{cols:target.cols,rows:target.rows}];
-  let griddistance=[];
-  for(let n=0;n<rows;n++){
+  let ban=10000;
+  griddistance=[];
+  for(let n=0;n<rows+2;n++){
     griddistance.push([]);
   }
-  griddistance[queue[0].rows][queue[0].cols]=0;
+  griddistance[queue[0].rows+1][queue[0].cols+1]=0;
+  for(let n=0;n<rows;n++){
+    griddistance[n][0]=ban;
+    griddistance[n][cols]=ban;
+  }
+  for(let m=0;m<cols;m++){
+    griddistance[0][m]=ban;
+    griddistance[rows][m]=ban;
+  }
   for(let n=0;n<queue.length;n++){
     for(let m=0;m<4;m++){
       if(m==0) target={cols:queue[n].cols-1,rows:queue[n].rows};
       if(m==1) target={cols:queue[n].cols+1,rows:queue[n].rows};
       if(m==2) target={cols:queue[n].cols,rows:queue[n].rows+1};
       if(m==3) target={cols:queue[n].cols,rows:queue[n].rows-1};
-      if(target.rows<rows-1&&target.cols<cols-1&&target.rows>0&&target.cols>0&&grid[target.rows][target.cols]==0){
-        if(griddistance[target.rows][target.cols]==undefined){
-          griddistance[target.rows][target.cols]=griddistance[queue[n].rows][queue[n].cols]+1;
+      if(target.rows<=0&&target.cols<=0&&target.rows>rows&&target.cols>cols&&target.grid[target.rows][target.cols]==0){
+        if(griddistance[target.rows+1][target.cols+1]==undefined){
+          griddistance[target.rows+1][target.cols+1]=griddistance[queue[n].rows+1][queue[n].cols+1]+1;
           queue.push(target)
         }
       }
-      else griddistance[target.rows][target.cols]=-1;
-      //ここで枠外にも-1を入力しているから、エネミーを動かすときに枠の判定をする必要が無い
+      else griddistance[target.rows+1][target.cols+1]=ban;
     }
   }
 }
@@ -247,6 +256,36 @@ function drawplayermove(){
 
 function drawenemymove(){
   for(let e=0;e<enemy.length;e++){
+    let enemygrid={cols:floor(enemy[e].x/gridSize),rows:floor(enemy[e].y/gridSize)}
+    let distance=[griddistance[enemygrid.rows+1][enemygrid.cols],
+              griddistance[enemygrid.rows-1][enemygrid.cols],
+              griddistance[enemygrid.rows][enemygrid.cols+1],
+              griddistance[enemygrid.rows][enemygrid.cols-1],
+              griddistance[enemygrid.rows][enemygrid.cols]
+              ]
+    let forward=distance.indexOf(Math.min(...distance));
+    if(forward==0){
+      for(let i=0;i<enemy[e].speed/gridSize;i++){
+        enemy[e].y-=enemy[e].speed;
+      }
+    }
+    if(forward==1){
+      for(i in range(enemy[e].speed/gridSize)){
+        enemy[e].x+=enemy[e].speed;
+      }
+    }
+    if(forward==2){
+      for(i in range(enemy[e].speed/gridSize)){
+        enemy[e].x-=enemy[e].speed;
+      }
+    }
+    if(forward==3){
+      for(i in range(enemy[e].speed/gridSize)){
+        enemy[e].y+=enemy[e].speed;
+      }
+    }
+    
+    /*
     let forward=getEnemyAim(enemy[e].x,enemy[e].y,player[0].x,player[0].y);
     let avoid={x:0,y:0};
     let view=100;
@@ -269,6 +308,7 @@ function drawenemymove(){
       enemy[e].y+=normal.y*enemy[e].speed;
       enemycontrol(e,normal);
     }
+    */
   }
 }
 
