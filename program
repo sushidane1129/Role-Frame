@@ -3,16 +3,16 @@ const height=600;
 const worldx=2400;
 const worldy=2400;
 const terrain=[
-  [{x:2400,y:height-2400},{x:0,y:height-2400},{x:0,y:height-2370},{x:2400,y:height-2370}],
-  [{x:30,y:height-2400},{x:0,y:height-2400},{x:0,y:height},{x:30,y:height}],
-  [{x:2400,y:height-30},{x:0,y:height-30},{x:0,y:height},{x:2400,y:height}],
-  [{x:2400,y:height-2400},{x:2370,y:height-2400},{x:2370,y:height},{x:2400,y:height}],
-  [{x:200,y:height-2220},{x:180,y:height-2220},{x:180,y:height-500},{x:200,y:height-500}],
-  [{x:2220,y:height-200},{x:500,y:height-200},{x:500,y:height-180},{x:2220,y:height-180}],
-  [{x:2240,y:height-1900},{x:2200,y:height-1900},{x:2220,y:height-180},{x:2240,y:height-180}],
-  [{x:1900,y:height-2220},{x:180,y:height-2220},{x:180,y:height-2200},{x:1900,y:height-2200}],
-  [{x:1900,y:height-2200},{x:200,y:height-500},{x:220,y:height-480},{x:1920,y:height-2180}],
-  [{x:2180,y:height-1920},{x:480,y:height-220},{x:500,y:height-200},{x:2200,y:height-1900}]
+  [{x:0,y:0},{x:0,y:30},{x:2400,y:30},{x:2400,y:0}],
+  [{x:0,y:0},{x:0,y:2400},{x:30,y:2400},{x:30,y:0}],
+  [{x:0,y:2370},{x:0,y:2400},{x:2400,y:2400},{x:2400,y:2370}],
+  [{x:2370,y:0},{x:2370,y:2400},{x:2400,y:2400},{x:2400,y:0}],
+  [{x:180,y:180},{x:180,y:1900},{x:200,y:1900},{x:200,y:180}],
+  [{x:500,y:2200},{x:500,y:2220},{x:2220,y:2220},{x:2220,y:2200}],
+  [{x:2200,y:500},{x:2220,y:2220},{x:2240,y:2220},{x:2240,y:500}],
+  [{x:180,y:180},{x:180,y:200},{x:1900,y:200},{x:1900,y:180}],
+  [{x:200,y:1900},{x:220,y:1920},{x:1920,y:220},{x:1900,y:200}],
+  [{x:480,y:2180},{x:500,y:2200},{x:2200,y:500},{x:2180,y:480}]
 ];
 let cameramove={x:0,y:0};
 const gridSize = 30;
@@ -21,13 +21,13 @@ const rows=worldy/gridSize;
 let grid=[];
 let griddistance=[];
 let player=[
-  {x:300,y:300,speed:5,radius:15,Maxhp:10,hp:10,directionx:0,directiony:-1,invincible:30}
+  {x:300,y:2100,speed:5,radius:15,Maxhp:10,hp:10,directionx:0,directiony:-1,invincible:30}
 ];
 let enemy=[];
 const enemyTypes={
-  A:{speed:2,distance:60,radius:15,Maxhp:3,invincibletime:30},
-  B:{speed:1,distance:50,radius:15,Maxhp:1,invincibletime:40},
-  C:{speed:3,distance:100,radius:15,Maxhp:2,invincibletime:60}
+  A:{speed:2,distance:3,radius:15,Maxhp:3,invincibletime:30},
+  B:{speed:1,distance:2,radius:15,Maxhp:1,invincibletime:40},
+  C:{speed:3,distance:4,radius:15,Maxhp:2,invincibletime:60}
 };
 let directiontimecounter=0;
 let saveplayerdirection={x:0,y:-1};
@@ -39,16 +39,15 @@ let enemyattack1=[];
 function setup(){
   createCanvas(width,height);
   strokeWeight(3);
-  spawnEnemy("A",500,100);
-  spawnEnemy("B",500,200);
-  spawnEnemy("C",600,150);
-  spawnEnemy("A",400,200);
+  spawnEnemy("A",500,1900);
+  spawnEnemy("B",500,2000);
+  spawnEnemy("C",600,1950);
+  spawnEnemy("A",400,2000);
   creategrid();
 }
 
 function draw(){
   background(220);
-  console.log(player[0].y);
   cameramove.x=player[0].x-width/2;
   cameramove.y=player[0].y-height/2;
   getPlayerDirection();
@@ -116,7 +115,7 @@ function hitTerrain(circle){
   terrain.forEach(t=>{ 
     for(let i=0;i<4;i++){
       let p1=t[i]; let p2=t[(i+1)%4];
-      if(circle.x<=t[3].x&&circle.x>=t[1].x&&circle.y<=t[2].y&&circle.y>=t[0].y){
+      if(circle.x<=t[2].x&&circle.x>=t[0].x&&circle.y<=t[1].y&&circle.y>=t[3].y){
         if(p1.x-p2.x==0){
           if(circle.x<p1.x+circle.radius&&circle.x>p1.x-circle.radius){
             permission=false;
@@ -146,18 +145,19 @@ function hitTerrain(circle){
 }
 
 function creategrid(){
+  grid=[];
   for(let n=1;n<rows+1;n++){
     grid.push([]);
     for(let m=1;m<cols+1;m++){
       let inside=false;
-      Px=n*gridSize*3/2;
-      Py=m*gridSize*3/2;
+      Px=(m-0.5)*gridSize;
+      Py=(n-0.5)*gridSize;
       for(let t=0;t<terrain.length;t++){
         let Frag=true;
         for(let i=0;i<4;i++){
           let A=terrain[t][i];
           let B=terrain[t][(i+1)%4];
-          if((B.x-A.x)*(Py-A.y)-(B.y-A.y)*(Px-A.x)<0){
+          if((B.x-A.x)*(Py-A.y)-(B.y-A.y)*(Px-A.x)>0){
             Frag=false;
           }
         }
@@ -251,7 +251,6 @@ function drawdetectgrid(){
   }
 }
 
-
 function drawplayermove(){
   let aim=getPlayerAim(87,83,65,68);
   player[0].x+=aim.x*player[0].speed;
@@ -261,6 +260,10 @@ function drawplayermove(){
 
 function drawenemymove(){
   for(let e=0;e<enemy.length;e++){
+    let forward={x:0,y:0,length:0};
+    let avoid={x:0,y:0};
+    let view=50;
+    let strength;
     let enemygrid={cols:floor(enemy[e].x/gridSize),rows:floor(enemy[e].y/gridSize)}
     let distance=[
       griddistance[enemygrid.rows+2][enemygrid.cols+1],
@@ -268,36 +271,39 @@ function drawenemymove(){
       griddistance[enemygrid.rows+1][enemygrid.cols+2],
     　griddistance[enemygrid.rows+1][enemygrid.cols],
       griddistance[enemygrid.rows+1][enemygrid.cols+1]
-    　]
-    let forward=distance.indexOf(Math.min(...distance));
-    if(forward==0){
-      for(let i=0;i<enemy[e].speed/gridSize;i++){
-        enemy[e].y-=enemy[e].speed;
-      }
+    ]
+    //if(e==0) console.log(distance);
+    let direction=distance.indexOf(Math.min(...distance));
+    //if(e==0) console.log(direction)
+    console.log(direction);
+    if(direction==0){
+      forward.x=0;
+      forward.y=1;
+      forward.length=distance[0];
     }
-    if(forward==1){
-      for(let i=0;i<enemy[e].speed/gridSize;i++){
-        enemy[e].x+=enemy[e].speed;
-      }
+    if(direction==1){
+      forward.x=0;
+      forward.y=-1;
+      forward.length=distance[1];
     }
-    if(forward==2){
-      for(let i=0;i<enemy[e].speed/gridSize;i++){
-        enemy[e].x-=enemy[e].speed;
-      }
+    if(direction==2){
+      forward.x=1;
+      forward.y=0;
+      forward.length=distance[2];
     }
-    if(forward==3){
-      for(let i=0;i<enemy[e].speed/gridSize;i++){
-        enemy[e].y+=enemy[e].speed;
-      }
+    if(direction==3){
+      forward.x=-1;
+      forward.y=0;
+      forward.length=distance[3]
     }
-    
-    /*
-    let forward=getEnemyAim(enemy[e].x,enemy[e].y,player[0].x,player[0].y);
-    let avoid={x:0,y:0};
-    let view=100;
-    let strength;
-    let terraindistance;
-    if(forward.length>enemy[e].distance){
+    if(direction==4){
+      forward.x=0;
+      forward.y=0;
+      forward.length=distance[4];
+    }
+    enemy[e].x+=forward.x
+    enemy[e].y+=forward.y
+/*    if(forward.length>enemy[e].distance){
       for(let i=0;i<enemy.length;i++){
         if(e===i) continue;
         let enemydistance=normalize(enemy[i].x-enemy[e].x,enemy[i].y-enemy[e].y);
