@@ -150,14 +150,25 @@ function creategrid(){
     grid.push([]);
     for(let m=1;m<cols+1;m++){
       let inside=false;
-      Px=(m-0.5)*gridSize;
-      Py=(n-0.5)*gridSize;
+      let Px1=(m)*gridSize;
+      let Py1=(n)*gridSize;
+      let Px2=(m-1)*gridSize;
+      let Py2=(n-1)*gridSize;
       for(let t=0;t<terrain.length;t++){
         let Frag=true;
         for(let i=0;i<4;i++){
           let A=terrain[t][i];
           let B=terrain[t][(i+1)%4];
-          if((B.x-A.x)*(Py-A.y)-(B.y-A.y)*(Px-A.x)>0){
+          if((B.x-A.x)*(Py1-A.y)-(B.y-A.y)*(Px1-A.x)>0&&i==0){
+            Frag=false;
+          }
+          if((B.x-A.x)*(Py2-A.y)-(B.y-A.y)*(Px1-A.x)>0&&i==1){
+            Frag=false;
+          }
+          if((B.x-A.x)*(Py2-A.y)-(B.y-A.y)*(Px2-A.x)>0&&i==2){
+            Frag=false;
+          }
+          if((B.x-A.x)*(Py1-A.y)-(B.y-A.y)*(Px2-A.x)>0&&i==3){
             Frag=false;
           }
         }
@@ -275,7 +286,7 @@ function drawenemymove(){
     //if(e==0) console.log(distance);
     let direction=distance.indexOf(Math.min(...distance));
     //if(e==0) console.log(direction)
-    console.log(direction);
+    //console.log(direction);
     if(direction==0){
       forward.x=0;
       forward.y=1;
@@ -301,26 +312,25 @@ function drawenemymove(){
       forward.y=0;
       forward.length=distance[4];
     }
-    enemy[e].x+=forward.x
-    enemy[e].y+=forward.y
-/*    if(forward.length>enemy[e].distance){
-      for(let i=0;i<enemy.length;i++){
-        if(e===i) continue;
-        let enemydistance=normalize(enemy[i].x-enemy[e].x,enemy[i].y-enemy[e].y);
-        if(enemydistance.length>view) continue;
-        if(forward.x*enemydistance.x+forward.y*enemydistance.y>0.5){
-          strength=((view-enemydistance.length)/view);
-          avoid.x-=enemydistance.x*strength;
-          avoid.y-=enemydistance.y*strength;
-        }
+    
+    for(let i=0;i<enemy.length;i++){
+ 　   if(e===i) continue;
+      let enemydistance=normalize(enemy[i].x-enemy[e].x,enemy[i].y-enemy[e].y);
+      if(enemydistance.length>view) continue;
+      if(forward.x*enemydistance.x+forward.y*enemydistance.y>0.5){
+        strength=((view-enemydistance.length)/view);
+        avoid.x-=enemydistance.x*strength*2;
+        avoid.y-=enemydistance.y*strength*2;
       }
-      let move={x:forward.x+avoid.x*1.5,y:forward.y+avoid.y*1.5};
-      let normal=normalize(move.x,move.y);
+    }
+    let move={x:forward.x+avoid.x*1.5,y:forward.y+avoid.y*1.5};
+    let normal=normalize(move.x,move.y);
+    //console.log(forward.length);
+    if(forward.length>enemy[e].distance){
       enemy[e].x+=normal.x*enemy[e].speed;
       enemy[e].y+=normal.y*enemy[e].speed;
-      enemycontrol(e,normal);
     }
-    */
+    enemycontrol(e,normal);
   }
 }
 
