@@ -54,7 +54,7 @@ function draw(){
   drawdraw();
   drawdetectgrid();
   drawplayermove();
-  drawenemymove();
+  drawenemymove0();
   drawplayerattack();
   drawenemyattack();
   drawplayerhit();
@@ -269,69 +269,90 @@ function drawplayermove(){
   playercontrol();
 }
 
-function drawenemymove(){
+function drawenemymove0(){
   for(let e=0;e<enemy.length;e++){
-    let forward={x:0,y:0,length:0};
-    let avoid={x:0,y:0};
-    let view=50;
-    let strength;
-    let enemygrid={cols:floor(enemy[e].x/gridSize),rows:floor(enemy[e].y/gridSize)}
-    let distance=[
-      griddistance[enemygrid.rows+2][enemygrid.cols+1],
-　　　griddistance[enemygrid.rows][enemygrid.cols+1],
-      griddistance[enemygrid.rows+1][enemygrid.cols+2],
-    　griddistance[enemygrid.rows+1][enemygrid.cols],
-      griddistance[enemygrid.rows+1][enemygrid.cols+1]
-    ]
-    //if(e==0) console.log(distance);
-    let direction=distance.indexOf(Math.min(...distance));
-    //if(e==0) console.log(direction)
-    //console.log(direction);
-    if(direction==0){
-      forward.x=0;
-      forward.y=1;
-      forward.length=distance[0];
+    let forward=getEnemyAim(enemy[e].x,enemy[e].y,player[0].x,player[0].y);
+    let target={x:forward.x,y:forward.y,length:0};
+    while(target.length<forward.length){
+      if(grid[floor(target.y/gridSize)][floor(target.x/gridSize)]==1){
+        break;
+      }
+      target.x+=forward.x/10;
+      target.y+=forward.y/10;
+      target.length+=0.1
     }
-    if(direction==1){
-      forward.x=0;
-      forward.y=-1;
-      forward.length=distance[1];
-    }
-    if(direction==2){
-      forward.x=1;
-      forward.y=0;
-      forward.length=distance[2];
-    }
-    if(direction==3){
-      forward.x=-1;
-      forward.y=0;
-      forward.length=distance[3]
-    }
-    if(direction==4){
-      forward.x=0;
-      forward.y=0;
-      forward.length=distance[4];
-    }
-    
+    if(target.length>=enemy[e].radius+10) drawenemymove1(e);
+    else drawenemymove2(e);
+  }
+}
+
+function drawenemymove1(e){
+  let forward=getEnemyAim(enemy[e].x,enemy[e].y,player[0].x,player[0].y);
+  let avoid={x:0,y:0};
+  let view=100;
+  let strength;
+  let terraindistance;
+  if(forward.length>enemy[e].distance){
     for(let i=0;i<enemy.length;i++){
- 　   if(e===i) continue;
+      if(e===i) continue;
       let enemydistance=normalize(enemy[i].x-enemy[e].x,enemy[i].y-enemy[e].y);
       if(enemydistance.length>view) continue;
       if(forward.x*enemydistance.x+forward.y*enemydistance.y>0.5){
         strength=((view-enemydistance.length)/view);
-        avoid.x-=enemydistance.x*strength*2;
-        avoid.y-=enemydistance.y*strength*2;
+        avoid.x-=enemydistance.x*strength;
+        avoid.y-=enemydistance.y*strength;
       }
     }
     let move={x:forward.x+avoid.x*1.5,y:forward.y+avoid.y*1.5};
     let normal=normalize(move.x,move.y);
-    //console.log(forward.length);
-    if(forward.length>enemy[e].distance){
-      enemy[e].x+=normal.x*enemy[e].speed;
-      enemy[e].y+=normal.y*enemy[e].speed;
-    }
+    enemy[e].x+=normal.x*enemy[e].speed;
+    enemy[e].y+=normal.y*enemy[e].speed;
     enemycontrol(e,normal);
   }
+}
+function drawenemymove2(e){
+  let forward={x:0,y:0,length:0};
+  let avoid={x:0,y:0};
+  let view=50;
+  let strength;
+  let enemygrid={cols:floor(enemy[e].x/gridSize),rows:floor(enemy[e].y/gridSize)}
+  let distance=[
+    griddistance[enemygrid.rows+2][enemygrid.cols+1],
+　　griddistance[enemygrid.rows][enemygrid.cols+1],
+    griddistance[enemygrid.rows+1][enemygrid.cols+2],
+    griddistance[enemygrid.rows+1][enemygrid.cols],
+    griddistance[enemygrid.rows+1][enemygrid.cols+1]
+  ]
+  let direction=distance.indexOf(Math.min(...distance));
+  if(direction==0){
+    forward.x=0;
+    forward.y=1;
+    forward.length=distance[0];
+  }
+  if(direction==1){
+    forward.x=0;
+    forward.y=-1;
+    forward.length=distance[1];
+  }
+  if(direction==2){
+    forward.x=1;
+    forward.y=0;
+    forward.length=distance[2];
+  }
+  if(direction==3){
+    forward.x=-1;
+    forward.y=0;
+    forward.length=distance[3]
+  }
+  if(direction==4){
+    forward.x=0;
+    forward.y=0;
+    forward.length=distance[4];
+  }
+  enemy[e].x+=forward.x*enemy[e].speed;
+  enemy[e].y+=forward.y*enemy[e].speed;
+  let normal={x:forward.x,y:forward.y,length:1};
+  enemycontrol(e,normal);
 }
 
 function playercontrol(){
