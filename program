@@ -25,9 +25,9 @@ let player=[
 ];
 let enemy=[];
 const enemyTypes={
-  A:{speed:2,distance:3,radius:15,Maxhp:3,invincibletime:30},
-  B:{speed:1,distance:2,radius:15,Maxhp:1,invincibletime:40},
-  C:{speed:3,distance:4,radius:15,Maxhp:2,invincibletime:60}
+  A:{speed:2,movedistance:50,atkdistance:100,radius:15,Maxhp:3,invincibletime:30},
+  B:{speed:1,movedistance:200,atkdistance:500,radius:15,Maxhp:1,invincibletime:40},
+  C:{speed:3,movedistance:100,atkdistance:150,radius:15,Maxhp:2,invincibletime:60}
 };
 let directiontimecounter=0;
 let saveplayerdirection={x:0,y:-1};
@@ -272,7 +272,7 @@ function drawplayermove(){
 function drawenemymove0(){
   for(let e=0;e<enemy.length;e++){
     let forward=getEnemyAim(enemy[e].x,enemy[e].y,player[0].x,player[0].y);
-    let target={x:forward.x,y:forward.y,length:0};
+    let target={x:enemy[e].x,y:enemy[e].y,length:0};
     while(target.length<forward.length){
       if(grid[floor(target.y/gridSize)][floor(target.x/gridSize)]==1){
         break;
@@ -292,7 +292,7 @@ function drawenemymove1(e){
   let view=100;
   let strength;
   let terraindistance;
-  if(forward.length>enemy[e].distance){
+  if(forward.length>enemy[e].movedistance){
     for(let i=0;i<enemy.length;i++){
       if(e===i) continue;
       let enemydistance=normalize(enemy[i].x-enemy[e].x,enemy[i].y-enemy[e].y);
@@ -311,6 +311,7 @@ function drawenemymove1(e){
   }
 }
 function drawenemymove2(e){
+  //細い道で地形に近づいた際、おそらくdirectionが4になり動きが止まっている。
   let forward={x:0,y:0,length:0};
   let avoid={x:0,y:0};
   let view=50;
@@ -444,7 +445,7 @@ function drawenemyattack(){
   for(let e=0;e<enemy.length;e++){
     if(enemyattack1timecounter[e]>=180) enemyattack1timecounter[e]=0;
     let aim=getEnemyAim(enemy[e].x,enemy[e].y,player[0].x,player[0].y);
-    if(enemyattack1timecounter[e]===0&&aim.length<=enemy[e].distance+80){
+    if(enemyattack1timecounter[e]===0&&aim.length<=enemy[e].atkdistance+80){
       enemyattack1.push({x:enemy[e].x,y:enemy[e].y,radius:8,speed:2,damage:1,vectorx:aim.x,vectory:aim.y,life:120});
       enemyattack1timecounter[e]+=1;
     }
