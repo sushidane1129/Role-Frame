@@ -272,17 +272,23 @@ function drawplayermove(){
 function drawenemymove0(){
   for(let e=0;e<enemy.length;e++){
     let forward=getEnemyAim(enemy[e].x,enemy[e].y,player[0].x,player[0].y);
-    let target={x:enemy[e].x,y:enemy[e].y,length:0};
-    while(target.length<forward.length){
+    let target={x:enemy[e].x,y:enemy[e].y};
+    let moved={x:0,y:0,length:0};
+    while(moved.length<forward.length&&moved.length<enemy[e].distance*10){
       if(grid[floor(target.y/gridSize)][floor(target.x/gridSize)]==1){
         break;
       }
       target.x+=forward.x/10;
       target.y+=forward.y/10;
-      target.length+=0.1
+      moved.x+=forward.x/10;
+      moved.y+=forward.y/10;
+      moved.length+=0.1
     }
-    if(target.length>=enemy[e].radius+10) drawenemymove1(e);
-    else drawenemymove2(e);
+    //if(moved.length>=enemy[e].radius+10&&moved.x>=enemy[e].radius+5&&moved.y>=enemy[e].radius+5) drawenemymove1(e);
+//    else drawenemymove2(e);
+
+    if(moved.length>=enemy[e].radius+10||moved.x>=enemy[e].radius+5||moved.y>=enemy[e].radius+5) drawenemymove2(e);
+    else drawenemymove1(e);
   }
 }
 
@@ -346,9 +352,11 @@ function drawenemymove2(e){
     forward.length=distance[3]
   }
   if(direction==4){
-    forward.x=0;
-    forward.y=0;
-    forward.length=distance[4];
+    drawenemymove1(e)
+    //forward.x=0;
+    //forward.y=0;
+    //forward.length=distance[4];
+    //console.log(griddistance[enemygrid.rows][enemygrid.cols])
   }
   enemy[e].x+=forward.x*enemy[e].speed;
   enemy[e].y+=forward.y*enemy[e].speed;
@@ -372,6 +380,7 @@ function playercontrol(){
   }
   let permission=hitTerrain(player[0]);
   if(!permission){
+    console.log("!!!")
     player[0].x-=saveplayerdirection.x*player[0].speed;
     player[0].y-=saveplayerdirection.y*player[0].speed;
   }
