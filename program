@@ -35,6 +35,7 @@ let playerattack1timecounter=0;
 let enemyattack1timecounter=[];
 let playerattack1=null;
 let enemyattack1=[];
+let save={x:0,y:0};
 
 function setup(){
   createCanvas(width,height);
@@ -63,7 +64,7 @@ function draw(){
 }
 
 function spawnEnemy(type,x,y){
-  enemy.push({x:x,y:y,type:type,hp:enemyTypes[type].Maxhp,invincible:0,direction:0,...enemyTypes[type]});
+  enemy.push({x:x,y:y,type:type,hp:enemyTypes[type].Maxhp,invincible:0,direction:0,permission:false,...enemyTypes[type]});
   enemyattack1timecounter.push(0);
 }
 
@@ -292,37 +293,48 @@ function drawenemymove0(){
 //定数を-15にすると常に条件文がtrueになり、逆にそれ以上にすると常にfalseになる。15はenemyのradaiusの値なので間違いなく関係があるとみていい
     //||moved.x>=enemy[e].radius-5||moved.y>=enemy[e].radius-5
     //console.log(moved.length);
-    if(moved.length<=enemy[e].radius+20) drawenemymove2(e);
+    //||moved.x<=enemy[e].radius+20||moved.y<=enemy[e].radius+20
+    
+    if(moved.length<=enemy[e].radius+10) drawenemymove2(e);
     else drawenemymove1(e);
   }
 }
 
 function drawenemymove1(e){
   enemy[e].direction=5;
+  if(enemy[e].permission==true) console.log("a")
   let forward=getEnemyAim(enemy[e].x,enemy[e].y,player[0].x,player[0].y);
   let avoid={x:0,y:0};
-  let view=100;
+  let view=100+enemy[e].radius;
   let strength;
-  let terraindistance;
+  if(enemy[e].permission==true) console.log("a")
   if(forward.length>enemy[e].movedistance){
     for(let i=0;i<enemy.length;i++){
       if(e===i) continue;
       let enemydistance=normalize(enemy[i].x-enemy[e].x,enemy[i].y-enemy[e].y);
-      if(enemydistance.length>view) continue;
+      if(enemydistance.length>view+enemy[i].radius) continue;
       if(forward.x*enemydistance.x+forward.y*enemydistance.y>0.5){
         strength=((view-enemydistance.length)/view);
         avoid.x-=enemydistance.x*strength;
         avoid.y-=enemydistance.y*strength;
       }
     }
+    //if(avoid.x==0&&avoid.y==0) console.log("!!!")
+    if(enemy[e].permission==true) console.log("a")
     let move={x:forward.x+avoid.x*1.5,y:forward.y+avoid.y*1.5};
     let normal=normalize(move.x,move.y);
+    
+    save={x:normal.x,y:normal.y}
+    
     enemy[e].x+=normal.x*enemy[e].speed;
     enemy[e].y+=normal.y*enemy[e].speed;
+    
     enemycontrol(e,normal);
   }
+  //else console.log("bbbb")
 }
 function drawenemymove2(e){
+  enemy[e].direction=6;
   //細い道で地形に近づいた際、おそらくdirectionが4になり動きが止まっている。
   //console.log(e)
   //else ("a")
@@ -339,6 +351,7 @@ function drawenemymove2(e){
     griddistance[enemygrid.rows+1][enemygrid.cols+1]
   ]
   let direction=distance.indexOf(Math.min(...distance));
+  console.log(direction)
   if(direction==0){
     forward.x=0;
     forward.y=1;
@@ -374,8 +387,6 @@ function drawenemymove2(e){
   }
   enemy[e].x+=forward.x*enemy[e].speed;
   enemy[e].y+=forward.y*enemy[e].speed;
-  let normal={x:forward.x,y:forward.y,length:1};
-  enemycontrol(e,normal);
 }
 
 function playercontrol(){
@@ -541,7 +552,11 @@ function mouseClicked(){
   for(let e=0;e<enemy.length;e++){
     i=enemy[e];
     if(mouseX+cameramove.x<i.x+i.radius&&mouseX+cameramove.x>i.x-i.radius&&mouseY+cameramove.y<i.y+i.radius&&mouseY+cameramove.y>i.y-i.radius){
+      i.permission=true;
+      console.log(e+"x"+save.x);
+      console.log(e+"y"+save.y);
       console.log(e+"："+i.direction);
+      if(i.permission==true) console.log("true")
     }
   }
 }
