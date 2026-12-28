@@ -275,7 +275,7 @@ function drawenemymove0(){
     let forward=getEnemyAim(enemy[e].x,enemy[e].y,player[0].x,player[0].y);
     let target={x:enemy[e].x,y:enemy[e].y};
     let moved={x:0,y:0,length:0};
-    while(moved.length<forward.length&&moved.length<enemy[e].distance*10){
+    while(moved.length<forward.length||moved.length<enemy[e].distance*10){
       if(grid[floor(target.y/gridSize)][floor(target.x/gridSize)]==1){
         break;
       }
@@ -285,10 +285,14 @@ function drawenemymove0(){
       moved.y+=Math.abs(forward.y/10);
       moved.length+=0.1
     }
+    //whileがおそらく一周もしてない→ループの条件がおかしい
     //if(moved.length>=enemy[e].radius+10&&moved.x>=enemy[e].radius+5&&moved.y>=enemy[e].radius+5) drawenemymove1(e);
 //    else drawenemymove2(e);
 //下のやつだと条件が厳しくてenemymove2が発動しない
-    if(moved.length>=enemy[e].radius+10||moved.x>=enemy[e].radius+5||moved.y>=enemy[e].radius+5) drawenemymove2(e);
+//定数を-15にすると常に条件文がtrueになり、逆にそれ以上にすると常にfalseになる。15はenemyのradaiusの値なので間違いなく関係があるとみていい
+    //||moved.x>=enemy[e].radius-5||moved.y>=enemy[e].radius-5
+    //console.log(moved.length);
+    if(moved.length<=enemy[e].radius+20) drawenemymove2(e);
     else drawenemymove1(e);
   }
 }
@@ -319,7 +323,8 @@ function drawenemymove1(e){
 }
 function drawenemymove2(e){
   //細い道で地形に近づいた際、おそらくdirectionが4になり動きが止まっている。
-  console.log(e)
+  //console.log(e)
+  //else ("a")
   let forward={x:0,y:0,length:0};
   let avoid={x:0,y:0};
   let view=50;
@@ -358,6 +363,7 @@ function drawenemymove2(e){
     //forward.x=0;
     //forward.y=0;
     //forward.length=distance[4];
+    //console.log(e)
     //console.log(griddistance[enemygrid.rows][enemygrid.cols])
   }
   enemy[e].x+=forward.x*enemy[e].speed;
