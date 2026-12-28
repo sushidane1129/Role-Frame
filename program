@@ -63,7 +63,7 @@ function draw(){
 }
 
 function spawnEnemy(type,x,y){
-  enemy.push({x:x,y:y,type:type,hp:enemyTypes[type].Maxhp,invincible:0,...enemyTypes[type]});
+  enemy.push({x:x,y:y,type:type,hp:enemyTypes[type].Maxhp,invincible:0,direction:0,...enemyTypes[type]});
   enemyattack1timecounter.push(0);
 }
 
@@ -298,6 +298,7 @@ function drawenemymove0(){
 }
 
 function drawenemymove1(e){
+  enemy[e].direction=5;
   let forward=getEnemyAim(enemy[e].x,enemy[e].y,player[0].x,player[0].y);
   let avoid={x:0,y:0};
   let view=100;
@@ -342,27 +343,32 @@ function drawenemymove2(e){
     forward.x=0;
     forward.y=1;
     forward.length=distance[0];
+    enemy[e].direction=0;
   }
   if(direction==1){
     forward.x=0;
     forward.y=-1;
     forward.length=distance[1];
+    enemy[e].direction=1;
   }
   if(direction==2){
     forward.x=1;
     forward.y=0;
     forward.length=distance[2];
+    enemy[e].direction=2;
   }
   if(direction==3){
     forward.x=-1;
     forward.y=0;
     forward.length=distance[3]
+    enemy[e].direction=3;
   }
   if(direction==4){
     drawenemymove1(e)
-    //forward.x=0;
-    //forward.y=0;
-    //forward.length=distance[4];
+    enemy[e].direction=4;
+    forward.x=0;
+    forward.y=0;
+    forward.length=distance[4];
     //console.log(e)
     //console.log(griddistance[enemygrid.rows][enemygrid.cols])
   }
@@ -527,5 +533,15 @@ function drawsplicebullet(){
   for(let i=enemyattack1.length-1;i>=0;i--){
     let permission=hitTerrain(enemyattack1[i]);
     if(!permission) enemyattack1.splice(i,1);
+  }
+}
+
+function mouseClicked(){
+  //console.log("Click")
+  for(let e=0;e<enemy.length;e++){
+    i=enemy[e];
+    if(mouseX+cameramove.x<i.x+i.radius&&mouseX+cameramove.x>i.x-i.radius&&mouseY+cameramove.y<i.y+i.radius&&mouseY+cameramove.y>i.y-i.radius){
+      console.log(e+"："+i.direction);
+    }
   }
 }
