@@ -236,15 +236,12 @@ function drawdetectgrid(){
   for(let n=0;n<rows+2;n++){
     griddistance.push([]);
   }
-  griddistance[queue[0].rows+1][queue[0].cols+1]=0;
   for(let n=0;n<rows+2;n++){
-    griddistance[n][0]=ban;
-    griddistance[n][cols+1]=ban;
+    for(let m=0;m<cols+2;m++){
+      griddistance[n][m]=ban;
+    }
   }
-  for(let m=0;m<cols+2;m++){
-    griddistance[0][m]=ban;
-    griddistance[rows+1][m]=ban;
-  }
+  griddistance[queue[0].rows+1][queue[0].cols+1]=0;
   for(let n=0;n<queue.length;n++){
     for(let m=0;m<4;m++){
       if(m==0) target={cols:queue[n].cols-1,rows:queue[n].rows};
@@ -253,7 +250,7 @@ function drawdetectgrid(){
       if(m==3) target={cols:queue[n].cols,rows:queue[n].rows-1};
       if(target.rows>0&&target.cols>0&&target.rows<rows&&target.cols<cols){
         if(grid[target.rows][target.cols]==0){
-          if(griddistance[target.rows+1][target.cols+1]==undefined){
+          if(griddistance[target.rows+1][target.cols+1]==ban){
             griddistance[target.rows+1][target.cols+1]=griddistance[queue[n].rows+1][queue[n].cols+1]+1;
             queue.push(target)
           }
@@ -351,7 +348,7 @@ function drawenemymove2(e){
     griddistance[enemygrid.rows+1][enemygrid.cols+1]
   ]
   let direction=distance.indexOf(Math.min(...distance));
-  console.log(direction)
+  //console.log(direction)
   if(direction==0){
     forward.x=0;
     forward.y=1;
