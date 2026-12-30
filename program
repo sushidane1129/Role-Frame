@@ -23,6 +23,7 @@ let griddistance=[];
 let player=[
   {x:300,y:2100,speed:5,radius:15,Maxhp:10,hp:10,directionx:0,directiony:-1,invincible:30}
 ];
+let Record={x:player[0].x,y:player[0].y};
 let enemy=[];
 const enemyTypes={
   A:{speed:2,movedistance:50,atkdistance:100,radius:15,Maxhp:3,invincibletime:30},
@@ -387,23 +388,32 @@ function drawenemymove2(e){
 }
 
 function playercontrol(){
+  let Contact=hitTerrain(player[0]);
+  if(!Contact){
+    player[0].x=Record.x;
+    player[0].y=Record.y;
+  }
+  else{
+    Record={x:player[0].x,y:player[0].y};
+  }
   let over=0;
   for(let k=0;k<3;k++){
     for(let e=0;e<enemy.length;e++){
       let aim=getEnemyAim(player[0].x,player[0].y,enemy[e].x,enemy[e].y);
       over=player[0].radius+enemy[e].radius-aim.length;
       if(over>0){
-        enemy[e].x+=aim.x*over/2;
-        enemy[e].y+=aim.y*over/2;
-        player[0].x-=aim.x*over/2;
-        player[0].y-=aim.y*over/2;
+        if(Contact){
+          enemy[e].x+=aim.x*over/2;
+          enemy[e].y+=aim.y*over/2;
+          player[0].x-=aim.x*over/2;
+          player[0].y-=aim.y*over/2;
+        }
+        else{
+          enemy[e].x+=aim.x*over;
+          enemy[e].y+=aim.y*over;
+        }
       }
     }
-  }
-  let permission=hitTerrain(player[0]);
-  if(!permission){
-    player[0].x-=saveplayerdirection.x*player[0].speed;
-    player[0].y-=saveplayerdirection.y*player[0].speed;
   }
 }
 
